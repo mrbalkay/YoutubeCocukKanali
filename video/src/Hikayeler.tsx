@@ -135,7 +135,7 @@ export const H5: React.FC = () => {
         face: {open: Math.max(e.talk('e'), wow * 0.35 * (1 - hush)), smile: 1 - during(t, c.sn1, c.head) * 0.9, blink: blinkAt(t), look: [track(t, [[0, 0], [c.pop1, 0.9, 0.15], [c.dig2, 0], [c.pop2, 0.9, 0.15], [c.sn1, 0]]), track(t, [[0, 0.1], [c.dig1, -0.8], [c.pop1, 0.1], [c.dig2, -0.8], [c.pop2, 0.1], [c.sn1, -1], [c.e6, 0]])], brow: wow * 0.8 + 0.2, wide: wow}}}>
         {bk > 0 && bth < 1 && <group position={[bp[0] + bth * 5, bp[1] + bth * 5 - bth * bth * 4, bp[2] - bth * 3]} scale={pop(t, c.pop1 - 0.05) * 0.95} rotation={[0, 0.2, 0.25 + bth * 9]}><Banana /></group>}
         {dk > 0 && <group position={[mix(dA[0], 1.95, dh), mix(dA[1], -1.45, dh) + Math.sin(dh * Math.PI), mix(dA[2], 2.0, dh)]} scale={pop(t, c.pop2 - 0.05) * 0.95} rotation={[0, -0.3, 0]}><Duck beak={Math.max(during(t, c.quack, c.quack + 0.24, 0.06), during(t, c.quack + 0.28, c.quack + 0.58, 0.06))} /></group>}
-        {t > c.head && <group position={[0, -1.22 + hd * 0.72, 1.36]} scale={0.42} rotation={[0.1, 0, Math.sin(t * 1.8) * 0.12]}><Horul p={{t, open: puff * 0.35, blink: 1, look: [0, 0]}} hands={[[-0.75, 0.05, 0.95], [0.75, 0.05, 0.95]]} breath={puff} nod={0.2} /></group>}
+        {t > c.head && <group position={[0, -1.22 + hd * 0.72, 1.36]} scale={0.42} rotation={[0.1, 0, Math.sin(t * 1.8) * 0.12]}><Horul p={{t, open: Math.max(puff * 0.35, e.talk('o')), blink: 1, look: [0, 0]}} hands={[[-0.75, 0.05, 0.95], [0.75, 0.05, 0.95]]} breath={puff} nod={0.2} /></group>}
       </Cepi>
     </Gir>
     <Zzz t={t} a={c.sn1 + 0.2} b={c.end + 9} p={[0.5, -0.55, 3.1]} />

@@ -1,7 +1,7 @@
 #!/bin/bash
 # ./render.sh 1 2 3 : hikâyeleri 200 karelik parçalarla işler, ../shorts/ altına yazar (biten parçalar yeniden işlenmez)
 set -e; cd "$(dirname "$0")"
-AD=(x 1-hapsu-renkli-hapsirik 2-gumbur-karanliktaki-ses 3-cilek-saklambac 4-vidi-bidi-tek-semsiye 5-cepi-horlayan-cep 6-horul-uyan)
+AD=(x 1-hapsu-renkli-hapsirik 2-gumbur-karanliktaki-ses 3-cilek-eski 4-vidi-bidi-tek-semsiye 5-cepi-horlayan-cep 6-horul-uyan)
 npx remotion bundle --out-dir out/bundle > out/bundle.log 2>&1
 for n in "$@"; do
   F=$(node -p "require('./src/hikayeler.json')[$n].frames"); d=out/seg$n; mkdir -p $d; : > $d/l.txt

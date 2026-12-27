@@ -7,7 +7,7 @@ L = {
  'K1': ('caught off guard, amused, hurrying', 'Ooo! Bir dakika, bir dakika! Kim o?'),
  'S1': ('calling out happily, sing-song, excited', 'Ben geldim, ben geldim!'),
  'K2': ('curious, teasing', 'Sen kimsin bakayım?'),
- 'S2': ('giggling, impatient, proud', 'Ben işte ya! Çilekli Skuişi!'),
+ 'S2': ('giggling, impatient, proud', 'Ben işte ya! Çilekli Squishi!'),
  'S3': ('very excited, fast, pleading to play', 'Hadi saklambaç oynayalım! Ama sen ebesin, tamam mı?'),
  'K3': ('sighing playfully, giving in with a smile', 'Yine mi ben? İyi, peki, peki. Sayıyorum bak!'),
  'S4': ('whispering a secret very quietly, mischievous', 'Sakın söylemeyin, tamam mı?'),

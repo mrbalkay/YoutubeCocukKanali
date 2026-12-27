@@ -12,7 +12,7 @@ import {Bidi, Butterfly, Cookie, Gumbur, Hapsu, P, Cilek, Vidi} from './NewChars
 
 const c = data.cues as Record<string, number>; const amp = data.amp as Record<string, number[]>;
 const at = (k: string, f: number) => { const a = (i: number) => amp[k]?.[clamp(i, 0, data.frames - 1)] ?? 0; return clamp(((a(f - 1) + 2 * a(f) + a(f + 1)) / 4) * 1.25); };
-const NAMES: [string, string, string][] = [['s1', '1 · Hapşu', '#2f7fd0'], ['s2', '2 · Çilekli Skuişi', '#e0336f'], ['s3', '3 · Gümbür', '#6a35cf'], ['s4', '4 · Vıdı ile Bıdı', '#1f9a5a']];
+const NAMES: [string, string, string][] = [['s1', '1 · Hapşu', '#2f7fd0'], ['s2', '2 · Çilekli Squishi', '#e0336f'], ['s3', '3 · Gümbür', '#6a35cf'], ['s4', '4 · Vıdı ile Bıdı', '#1f9a5a']];
 const SKY = ['linear-gradient(#5fb4f0 0%,#c9ecff 60%,#fff4d8 75%)', '#ffb3d1', 'linear-gradient(#ff9d6e 0%,#ffd3a0 55%,#fff1cf 75%)', 'linear-gradient(#8fd3ff 0%,#dff4ff 60%,#fff 75%)'];
 
 const S1: React.FC<{t: number; f: number}> = ({t, f}) => {

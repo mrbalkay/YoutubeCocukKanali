@@ -1,4 +1,4 @@
-"""Örnek bölüm (Çilekli Skuişi, saklambaç): doğal replikler (raw5/) + gerçek insan sesleri (insan/). public/h7.wav, src/ornek.json"""
+"""Örnek bölüm (Çilekli Squishi, saklambaç): doğal replikler (raw5/) + gerçek insan sesleri (insan/). public/h7.wav, src/ornek.json"""
 import os
 src = open('mix3.py').read(); exec(src[:src.index('# 1 Hapşu')])
 import ast; v5 = open('voices5.py').read(); L5 = ast.literal_eval(v5[v5.index('L = {') + 4:v5.index('SOYLE =')].strip()); TEXT.update({k: v[1] for k, v in L5.items()})
