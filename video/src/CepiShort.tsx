@@ -9,7 +9,7 @@ import {V3, blinkAt, clamp, during, mix, mix3, pop, ramp, rng} from './lib';
 const tl = data as unknown as Timeline;
 const PK: V3 = [0, -0.38, 1.55];
 
-const Rain: React.FC<{t: number; cover: number}> = ({t, cover}) => {
+export const Rain: React.FC<{t: number; cover: number}> = ({t, cover}) => {
   const n = 170;
   const drops = useMemo(() => { const r = rng(8); return Array.from({length: n}, () => ({x: (r() - 0.5) * 11, z: -5 + r() * 9, o: r(), s: 0.8 + r() * 0.5})); }, []);
   const mesh = useMemo(() => new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.022, 0.42, 4, 6), new THREE.MeshBasicMaterial({color: '#e9f7ff', transparent: true, opacity: 0.75}), n), []);
@@ -22,14 +22,14 @@ const Rain: React.FC<{t: number; cover: number}> = ({t, cover}) => {
   mesh.instanceMatrix.needsUpdate = true; mesh.frustumCulled = false;
   return <primitive object={mesh} />;
 };
-const Flower: React.FC<{p: V3; c: string; t: number}> = ({p, c, t}) => (
+export const Flower: React.FC<{p: V3; c: string; t: number}> = ({p, c, t}) => (
   <group position={p} rotation={[0.2, 0, Math.sin(t * 2.5 + p[0]) * 0.1]}>
     <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.035, 0.045, 0.6, 8]} /><meshStandardMaterial color="#2f9a45" /></mesh>
     {Array.from({length: 6}, (_, i) => <mesh key={i} position={[Math.cos(i * 1.047) * 0.17, 0.65 + Math.sin(i * 1.047) * 0.17, 0]} scale={[1, 1, 0.5]}><sphereGeometry args={[0.12, 14, 10]} /><meshStandardMaterial color={c} roughness={0.6} /></mesh>)}
     <mesh position={[0, 0.65, 0.05]}><sphereGeometry args={[0.1, 14, 10]} /><meshStandardMaterial color="#ffd23f" roughness={0.6} /></mesh>
   </group>
 );
-const Cloud: React.FC<{p: V3; s: number; c: string}> = ({p, s, c}) => (
+export const Cloud: React.FC<{p: V3; s: number; c: string}> = ({p, s, c}) => (
   <group position={p} scale={s}>{([[0, 0, 1], [1.1, -0.1, 0.8], [-1.1, -0.12, 0.78], [0.45, 0.45, 0.75], [-0.5, 0.4, 0.7]] as const).map(([x, y, r]) => <mesh key={x} position={[x, y, 0]}><sphereGeometry args={[r, 24, 18]} /><meshStandardMaterial color={c} roughness={1} /></mesh>)}</group>
 );
 

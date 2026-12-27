@@ -8,11 +8,11 @@ import {Bathroom} from './ZuppiShort';
 import {Sparkle} from './Props';
 import {track} from './scene';
 import {Studio, V3, blinkAt, clamp, during, mix, mix3, pop, ramp, rng} from './lib';
-import {Bidi, Butterfly, Cookie, Gumbur, Hapsu, P, Pelte, Vidi} from './NewChars';
+import {Bidi, Butterfly, Cookie, Gumbur, Hapsu, P, Cilek, Vidi} from './NewChars';
 
 const c = data.cues as Record<string, number>; const amp = data.amp as Record<string, number[]>;
 const at = (k: string, f: number) => { const a = (i: number) => amp[k]?.[clamp(i, 0, data.frames - 1)] ?? 0; return clamp(((a(f - 1) + 2 * a(f) + a(f + 1)) / 4) * 1.25); };
-const NAMES: [string, string, string][] = [['s1', '1 · Hapşu', '#2f7fd0'], ['s2', '2 · Pelte', '#e0336f'], ['s3', '3 · Gümbür', '#6a35cf'], ['s4', '4 · Vıdı ile Bıdı', '#1f9a5a']];
+const NAMES: [string, string, string][] = [['s1', '1 · Hapşu', '#2f7fd0'], ['s2', '2 · Çilek', '#e0336f'], ['s3', '3 · Gümbür', '#6a35cf'], ['s4', '4 · Vıdı ile Bıdı', '#1f9a5a']];
 const SKY = ['linear-gradient(#5fb4f0 0%,#c9ecff 60%,#fff4d8 75%)', '#ffb3d1', 'linear-gradient(#ff9d6e 0%,#ffd3a0 55%,#fff1cf 75%)', 'linear-gradient(#8fd3ff 0%,#dff4ff 60%,#fff 75%)'];
 
 const S1: React.FC<{t: number; f: number}> = ({t, f}) => {
@@ -33,7 +33,7 @@ const S2: React.FC<{t: number; f: number}> = ({t, f}) => {
   const q = during(t, c.star - 1.3, c.star, 0.2); const y = Math.abs(Math.sin(t * 5)) * 0.12 + (t > c.star ? Math.exp(-(t - c.star) * 4) * 0.7 : 0) + (t > c.heart ? Math.exp(-(t - c.heart) * 4) * 0.7 : 0);
   const up: V3 = [1.6, 0.6 + Math.sin(t * 14) * 0.12, 0.3];
   return <><Bathroom t={t} /><group position={[0, y - 0.55, 0.4]} scale={1.2} rotation={[0, Math.sin(t * 2) * 0.12, Math.sin(t * 5) * 0.03]}>
-    <Pelte star={star} heart={heart} wob={wob + 0.15} hands={[[-up[0], q > 0.5 ? -0.25 : up[1], q > 0.5 ? 0.9 : 0.3], up]} p={{t, open: at('p', f), blink: blinkAt(t), look: [q * 0.5, q * 0.7], wide: wob * 0.6}} />
+    <Cilek star={star} heart={heart} wob={wob + 0.15} hands={[[-up[0], q > 0.5 ? -0.25 : up[1], q > 0.5 ? 0.9 : 0.3], up]} p={{t, open: at('c', f), blink: blinkAt(t), look: [q * 0.5, q * 0.7], wide: wob * 0.6}} />
     {[c.star, c.heart].map((a) => t > a && t < a + 1.2 && Array.from({length: 9}, (_, i) => { const k = (t - a) / 1.2, g = i * 0.7; return <Sparkle key={a + i} position={[Math.cos(g) * (1.2 + k * 1.3), Math.sin(g) * (1.2 + k * 1.3), 0.6]} s={(1 - k) * 0.9} />; }))}</group></>;
 };
 const S3: React.FC<{t: number; f: number}> = ({t, f}) => {

@@ -9,6 +9,7 @@ import cepi from './cepi.json';
 import zuppi from './zuppi.json';
 import {Studio, Face, V3} from './lib';
 import {Banana, Brush} from './Props';
+import {HIKAYELER} from './Hikayeler';
 import {Lineup} from './Lineup';
 import {Tanitim} from './Tanitim';
 import tanitim from './tanitim.json';
@@ -53,6 +54,7 @@ const Sheet: React.FC<{who: 'cepi' | 'zuppi'}> = ({who}) => {
   );
 };
 export const Root = () => (<>
+  {HIKAYELER.map(({id, C, frames}) => <Composition key={id} id={id} component={C} width={1080} height={1920} fps={30} durationInFrames={frames} />)}
   <Composition id="Tanitim" component={Tanitim} width={1080} height={1920} fps={30} durationInFrames={tanitim.frames} />
   <Still id="yeni-karakterler" component={Lineup} width={2400} height={1100} />
   <Composition id="CepiShort" component={CepiShort} width={1080} height={1920} fps={30} durationInFrames={cepi.frames} />

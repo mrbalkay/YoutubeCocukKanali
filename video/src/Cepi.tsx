@@ -1,5 +1,6 @@
 import {useMemo} from 'react';
 import * as THREE from 'three';
+import {Bead} from './NewChars';
 import {Eye, Face, Fur, Mouth, V3, lathe, limbTransform, mix} from './lib';
 
 const PROFILE: [number, number][] = [[0, -1.5], [0.75, -1.46], [1.26, -1.05], [1.42, -0.4], [1.34, 0.3], [1.12, 0.95], [0.72, 1.45], [0.3, 1.66], [0, 1.7]];
@@ -37,7 +38,7 @@ const inPocket = (p: THREE.Vector3) => p.z > 0 && p.y < P_TOP + 0.02 && p.y > P_
 const EY = 0.72, EX = 0.42;
 const inFace = (p: THREE.Vector3) => p.z > 0 && (Math.hypot(p.x - EX, p.y - EY) < 0.34 || Math.hypot(p.x + EX, p.y - EY) < 0.34);
 
-export type CepiPose = {face: Face; l: V3; r: V3; pocket: number; stretch: number; foot?: [number, number]};
+export type CepiPose = {face: Face; l: V3; r: V3; pocket: number; stretch: number; foot?: [number, number]; bead?: boolean};
 const Arm: React.FC<{from: V3; to: V3; side: number; seed: number}> = ({from, to, side, seed}) => {
   const {q, L} = limbTransform(from, to);
   return (
@@ -56,7 +57,7 @@ const Arm: React.FC<{from: V3; to: V3; side: number; seed: number}> = ({from, to
 };
 
 export const Cepi: React.FC<{pose: CepiPose; children?: React.ReactNode}> = ({pose, children}) => {
-  const {face, l, r, pocket, stretch, foot = [0, 0]} = pose;
+  const {face, l, r, pocket, stretch, foot = [0, 0], bead} = pose;
   const mouthY = 0.3;
   const hole = useMemo(() => {
     const s = new THREE.Shape(); s.absellipse(0, 0, 0.7, 0.3, 0, Math.PI * 2, false, 0); return new THREE.ShapeGeometry(s, 40);
@@ -85,7 +86,7 @@ export const Cepi: React.FC<{pose: CepiPose; children?: React.ReactNode}> = ({po
           <group position={[0, 1.66, 0]}><Fur geo={tuftGeo} count={260} len={0.46} thick={0.045} colors={['#ffd23f', '#ffc21a', '#ffdf6b']} seed={21} gravity={-1.0} /></group>
           {[-1, 1].map((s) => (
             <group key={s}>
-              <Eye position={[s * EX, EY, R(EY) * 0.86]} r={0.36} iris="#3f7ddb" lid="#ff9a35" face={face} rot={[-0.18, s * 0.2, 0]} />
+              {bead ? <Bead position={[s * EX, EY - 0.02, R(EY) * 0.98]} r={0.25} rot={[-0.1, s * 0.25, 0]} p={{t: 0, open: 0, blink: face.blink, look: face.look, wide: face.wide}} /> : <Eye position={[s * EX, EY, R(EY) * 0.86]} r={0.36} iris="#3f7ddb" lid="#ff9a35" face={face} rot={[-0.18, s * 0.2, 0]} />}
               <mesh position={[s * (EX + 0.02), EY + 0.5 + face.brow * 0.12 + face.wide * 0.05, R(EY + 0.5) + 0.12]} rotation={[-0.3, 0, Math.PI / 2 - s * (0.22 - face.brow * 0.28)]}><capsuleGeometry args={[0.055, 0.24, 8, 14]} /><meshStandardMaterial color="#a8430a" roughness={0.9} /></mesh>
               <mesh position={[s * 0.76, 0.27, R(0.27) * 0.84 + 0.07]} rotation={[0, s * 0.55, 0]} scale={[1, 0.72, 0.3]}><sphereGeometry args={[0.15, 18, 14]} /><meshStandardMaterial color="#ff7d74" roughness={0.9} /></mesh>
             </group>

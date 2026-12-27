@@ -15,8 +15,8 @@ const Belly: React.FC<{c: string; belly: string; y: number; rx: number; ry: numb
         float bd = length(vec2(vObj.x / ${rx.toFixed(3)}, (vObj.y - (${y.toFixed(3)})) / ${ry.toFixed(3)}));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${b.r.toFixed(4)}, ${b.g.toFixed(4)}, ${b.b.toFixed(4)}), (1.0 - smoothstep(0.96, 1.02, bd)) * step(0.0, vObj.z));`);
     };
-    m.customProgramCacheKey = () => [c, belly, y, rx, ry].join(); return m;
-  }, []);
+    m.customProgramCacheKey = () => [belly, y, rx, ry].join(); return m;
+  }, [c, belly]);
   return <primitive object={m} attach="material" />;
 };
 const face = (p: P): Face => ({open: p.open, smile: p.smile ?? 1, blink: 0, look: [0, 0], brow: 0, wide: 0});
@@ -24,6 +24,7 @@ const face = (p: P): Face => ({open: p.open, smile: p.smile ?? 1, blink: 0, look
 /** Boncuk göz: beyazsız, parlak, tatlı */
 export const Bead: React.FC<{position: V3; r: number; p: P; rot?: V3; c?: string}> = ({position, r, p, rot = [0, 0, 0], c = '#1d1226'}) => {
   const k = 1 - clamp(p.blink) * 0.92, w = 1 + (p.wide ?? 0) * 0.18; const dx = p.look[0] * r * 0.22, dy = p.look[1] * r * 0.22;
+  if (k < 0.3) return <mesh position={[position[0], position[1] - r * 0.1, position[2] + r * 0.32]} rotation={[rot[0], rot[1], Math.PI]}><torusGeometry args={[r * 0.75, r * 0.13, 10, 28, Math.PI]} /><meshStandardMaterial color={c} roughness={0.5} /></mesh>;
   return (
     <group position={[position[0] + dx, position[1] + dy, position[2]]} rotation={rot} scale={[w, w * k, w]}>
       <mesh scale={[0.86, 1.08, 0.5]}><sphereGeometry args={[r, 36, 28]} /><meshPhysicalMaterial color={c} roughness={0.08} clearcoat={1} envMapIntensity={0.7} /></mesh>
@@ -38,13 +39,16 @@ const Limb: React.FC<{a: V3; b: V3; r: number; c: string; hand?: string; hr?: nu
   return <><group position={a} quaternion={q}><mesh castShadow position={[0, L / 2, 0]}><capsuleGeometry args={[r, L, 10, 20]} /><Skin c={c} /></mesh></group><mesh castShadow position={b}><sphereGeometry args={[r * hr, 24, 18]} /><Skin c={hand ?? c} /></mesh></>;
 };
 
-/* ---------- PELTE: şekil değiştiren çilekli jöle ---------- */
+export const Cherry = () => <><mesh castShadow><sphereGeometry args={[0.18, 24, 18]} /><meshPhysicalMaterial color="#d3122e" roughness={0.08} clearcoat={1} /></mesh>
+  <mesh position={[0.05, 0.24, 0]} rotation={[0, 0, -0.3]}><cylinderGeometry args={[0.018, 0.018, 0.3, 8]} /><meshStandardMaterial color="#3e8f35" /></mesh></>;
+
+/* ---------- ÇİLEK: şekil değiştiren çilekli jöle ---------- */
 const shapeR = {
   cube: (d: THREE.Vector3) => 1.12 / Math.pow(Math.abs(d.x) ** 5 + Math.abs(d.y) ** 5 + Math.abs(d.z) ** 5, 0.2),
   star: (d: THREE.Vector3) => { const a = Math.atan2(d.x, d.y); const flat = Math.hypot(d.x, d.y); const lobe = 1.2 + 0.42 * Math.cos(5 * a) + 0.08 * Math.cos(10 * a); return mix(0.62, lobe, Math.pow(flat, 1.6)); },
   heart: (d: THREE.Vector3) => { const a = Math.atan2(d.x, d.y), k = Math.abs(a) / Math.PI; const r = 0.86 + 0.62 * Math.sin(Math.min(1, k * 1.9) * Math.PI * 0.5) * (1 - k) * 1.15 + 0.62 * Math.pow(k, 5); return mix(0.66, r, Math.pow(Math.hypot(d.x, d.y), 1.6)); },
 };
-export const Pelte: React.FC<{p: P; star: number; heart: number; wob: number; hands: [V3, V3]}> = ({p, star, heart, wob, hands}) => {
+export const Cilek: React.FC<{p: P; star: number; heart: number; wob: number; hands: [V3, V3]; top?: number; cherry?: boolean}> = ({p, star, heart, wob, hands, top = 1, cherry = true}) => {
   const {geo, dirs} = useMemo(() => { const geo = new THREE.IcosahedronGeometry(1, 32); const a = geo.attributes.position; return {geo, dirs: Array.from({length: a.count}, (_, i) => new THREE.Vector3().fromBufferAttribute(a, i).normalize())}; }, []);
   const at = (d: THREE.Vector3) => { const c = Math.max(0, 1 - star - heart); let r = shapeR.cube(d) * c + shapeR.star(d) * star + shapeR.heart(d) * heart; r *= 1 + wob * 0.05 * Math.sin(d.y * 5 - p.t * 17) + 0.012 * Math.sin(d.x * 4 + p.t * 5); return r; };
   const pos = geo.attributes.position; const nor = geo.attributes.normal; const T1 = new THREE.Vector3(), T2 = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
@@ -62,11 +66,10 @@ export const Pelte: React.FC<{p: P; star: number; heart: number; wob: number; ha
       <Mouth position={[0, -0.06, z + 0.05 + star * 0.04]} w={0.24} face={face(p)} teeth="two" />
       {[-1, 1].map((s, i) => <Limb key={s} a={[s * 0.95, -0.2, 0.15]} b={hands[i]} r={0.12} c="#ff6d9b" hr={1.45} />)}
       {[-1, 1].map((s) => <mesh key={s} castShadow position={[s * 0.45, -1.3, 0.15]} scale={[1, 0.7, 1.25]}><sphereGeometry args={[0.27, 24, 18]} /><Skin c="#ff6d9b" r={0.25} /></mesh>)}
-      <group position={[0, topY - 0.04 + star * 0.0, 0]} rotation={[0, 0, Math.sin(p.t * 6) * 0.06 * (1 + wob * 3)]} scale={0.9}>
+      <group position={[0, topY - 0.04 + star * 0.0, 0]} rotation={[0, 0, Math.sin(p.t * 6) * 0.06 * (1 + wob * 3)]} scale={0.9 * Math.max(top, 0.001)}>
         {[[0.42, 0.06, 0.2], [0.3, 0.25, 0.17], [0.17, 0.42, 0.13]].map(([R, y, r]) => <mesh key={y} castShadow position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[R * 0.7, r, 16, 32]} /><Skin c="#fffaf2" r={0.5} /></mesh>)}
         <mesh position={[0, 0.2, 0]}><sphereGeometry args={[0.25, 20, 16]} /><Skin c="#fffaf2" /></mesh>
-        <mesh castShadow position={[0, 0.72, 0]}><sphereGeometry args={[0.18, 24, 18]} /><meshPhysicalMaterial color="#d3122e" roughness={0.08} clearcoat={1} /></mesh>
-        <mesh position={[0.05, 0.96, 0]} rotation={[0, 0, -0.3]}><cylinderGeometry args={[0.018, 0.018, 0.3, 8]} /><meshStandardMaterial color="#3e8f35" /></mesh>
+        {cherry && <group position={[0, 0.72, 0]}><Cherry /></group>}
       </group>
     </group>
   );
@@ -74,8 +77,8 @@ export const Pelte: React.FC<{p: P; star: number; heart: number; wob: number; ha
 
 /* ---------- HAPŞU: hortumundan sürpriz fırlatan yavru fil ---------- */
 const hBody = lathe([[0, -1.45], [0.62, -1.42], [1.0, -1.05], [1.02, -0.55], [0.8, -0.1], [0.5, 0.15], [0, 0.25]]);
-export const Hapsu: React.FC<{p: P; trunk: number; puff: number; hands: [V3, V3]; flap: number}> = ({p, trunk, puff, hands, flap}) => {
-  const B = '#7cc4f5', D = '#5aa9e2';
+export const Hapsu: React.FC<{p: P; trunk: number; puff: number; hands: [V3, V3]; flap: number; tint?: [string, string, string]}> = ({p, trunk, puff, hands, flap, tint = ['#7cc4f5', '#5aa9e2', '#e6f6ff']}) => {
+  const [B, D, W] = tint;
   // trunk: 0 hangs, 1 points at camera/up
   const tr = useMemo(() => new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]), []);
   const sw = Math.sin(p.t * 3) * 0.08 * (1 - trunk);
@@ -87,7 +90,7 @@ export const Hapsu: React.FC<{p: P; trunk: number; puff: number; hands: [V3, V3]
   g.computeVertexNormals(); const tip = tr.getPointAt(1), tan = tr.getTangentAt(1); const tq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), tan);
   return (
     <group>
-      <mesh geometry={hBody} castShadow receiveShadow><Belly c={B} belly="#e6f6ff" y={-0.72} rx={0.62} ry={0.58} /></mesh>
+      <mesh geometry={hBody} castShadow receiveShadow><Belly c={B} belly={W} y={-0.72} rx={0.62} ry={0.58} /></mesh>
       {[-1, 1].map((s) => <group key={s} position={[s * 0.55, -1.45, 0.25]}><mesh castShadow><cylinderGeometry args={[0.36, 0.42, 0.42, 32]} /><Skin c={B} /></mesh>{[-0.6, 0, 0.6].map((x) => <mesh key={x} position={[Math.sin(x) * 0.4, -0.11, Math.cos(x) * 0.4]} rotation={[0, x, 0]} scale={[1, 1, 0.5]}><sphereGeometry args={[0.095, 14, 12]} /><Skin c="#fff" /></mesh>)}</group>)}
       {[-1, 1].map((s, i) => <Limb key={s} a={[s * 0.78, -0.35, 0.25]} b={hands[i]} r={0.2} c={B} hr={1.15} />)}
       <group scale={[1 + puff * 0.09, 1 + puff * 0.06, 1 + puff * 0.09]}>
@@ -132,6 +135,34 @@ export const Gumbur: React.FC<{p: P; hands: [V3, V3]; squash: number}> = ({p, ha
     <Mouth position={[0, 0.78, 1.36]} w={0.38} face={face(p)} teeth="two" rot={[0.2, 0, 0]} />
   </group></group>
 );
+
+/* ---------- HORUL: her yerde uyuyakalan ayı ---------- */
+const oBody = lathe([[0, -1.6], [0.75, -1.56], [1.2, -1.15], [1.24, -0.5], [1.02, 0.1], [0.7, 0.5], [0, 0.65]]);
+export const Horul: React.FC<{p: P; hands: [V3, V3]; breath: number; nod?: number}> = ({p, hands, breath, nod = 0}) => {
+  const B = '#b9855a', M = '#f6e2c4';
+  return (
+    <group>
+      <group scale={[1 + breath * 0.05, 1 + breath * 0.02, 1 + breath * 0.07]}><mesh geometry={oBody} castShadow receiveShadow><Belly c={B} belly={M} y={-0.65} rx={0.74} ry={0.72} r={0.75} /></mesh></group>
+      {[-1, 1].map((s, i) => <group key={s}><Limb a={[s * 0.92, -0.05, 0.2]} b={hands[i]} r={0.23} c={B} hr={1.15} />
+        <mesh castShadow position={[s * 0.6, -1.5, 0.55]} scale={[1, 0.8, 1.3]}><sphereGeometry args={[0.38, 28, 20]} /><Skin c={B} r={0.75} /></mesh>
+        <mesh position={[s * 0.6, -1.46, 1.0]} scale={[1, 1, 0.3]}><sphereGeometry args={[0.2, 20, 14]} /><Skin c={M} r={0.8} /></mesh></group>)}
+      <group position={[0, 0.5, 0]} rotation={[nod * 0.4, 0, nod * 0.2]}><group position={[0, 0.65, 0.1]}>
+        <mesh castShadow receiveShadow scale={[1.18, 1, 1]}><sphereGeometry args={[0.98, 56, 40]} /><Skin c={B} r={0.75} /></mesh>
+        {[-1, 1].map((s) => <group key={s} position={[s * 0.92, 0.66, 0]}><mesh castShadow scale={[1, 1, 0.55]}><sphereGeometry args={[0.32, 28, 20]} /><Skin c={B} r={0.75} /></mesh><mesh position={[0, 0, 0.13]} scale={[1, 1, 0.4]}><sphereGeometry args={[0.2, 20, 16]} /><Skin c="#f2b8a0" r={0.8} /></mesh>
+          <Bead position={[s * -0.5, -0.52, 0.93]} r={0.16} p={p} rot={[0, s * 0.3, 0]} /><Cheek p={[s * -0.18, -0.9, 0.8]} ry={s * 0.6} r={0.15} /></group>)}
+        <mesh castShadow position={[0, -0.28, 0.82]} scale={[1.15, 0.85, 0.7]}><sphereGeometry args={[0.42, 32, 24]} /><Skin c={M} r={0.75} /></mesh>
+        <mesh position={[0, -0.1, 1.14]} scale={[1.3, 0.9, 0.8]}><sphereGeometry args={[0.12, 20, 16]} /><meshPhysicalMaterial color="#3b2230" roughness={0.2} clearcoat={1} /></mesh>
+        <Mouth position={[0, -0.33, 1.15]} w={0.24} face={face(p)} teeth="two" rot={[0.25, 0, 0]} />
+        {/* gece başlığı */}
+        <group position={[0.05, 0.72, 0]} rotation={[-0.1, 0, -0.12]}>
+          <mesh castShadow rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.62, 0.14, 16, 40]} /><Skin c="#fffaf0" r={0.9} /></mesh>
+          {[0, 1, 2, 3, 4, 5].map((i) => <mesh key={i} castShadow position={[i * i * 0.045, 0.1 + i * 0.2 - i * i * 0.018, 0]} rotation={[0, 0, -i * 0.2]}><cylinderGeometry args={[0.6 - (i + 1) * 0.09, 0.62 - i * 0.09, 0.27, 32]} /><Skin c={i % 2 ? '#ffd86b' : '#4c7be0'} r={0.85} /></mesh>)}
+          <mesh castShadow position={[1.32, 0.72 + breath * 0.05, 0]}><sphereGeometry args={[0.2, 20, 16]} /><Skin c="#fffaf0" r={0.95} /></mesh>
+        </group>
+      </group></group>
+    </group>
+  );
+};
 
 /* ---------- VIDI ile BIDI: kendi dilini konuşan ikili ---------- */
 const vBody = lathe([[0, -1.3], [0.5, -1.27], [0.74, -0.8], [0.72, 0], [0.62, 0.8], [0.4, 1.25], [0, 1.4]]);

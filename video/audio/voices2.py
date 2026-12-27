@@ -5,9 +5,9 @@ from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 from faster_whisper import WhisperModel
 import re, difflib
 REF = {                       # (perde, tını) yarım ton
- 'pelte': (5, 3), 'hapsu': (3, 3.5), 'gumbur': (-7, -4), 'vidi': (7, 3.5), 'bidi': (-3, -3)}
+ 'cilek': (5, 3), 'hapsu': (3, 3.5), 'gumbur': (-7, -4), 'vidi': (7, 3.5), 'bidi': (-3, -3)}
 LINES = {
- 'p1': ('pelte', 'Merhaba! Ben Pelte!', .6), 'p2': ('pelte', 'Şimdi ne olayım?', .6), 'p3': ('pelte', 'Yıldız oldum!', .6), 'p4': ('pelte', 'Şimdi de kalp! Hi hi hi!', .6),
+ 'c1': ('cilek', 'Merhaba! Ben Çilek!', .6), 'c2': ('cilek', 'Şimdi ne olayım?', .6), 'c3': ('cilek', 'Yıldız oldum!', .6), 'c4': ('cilek', 'Şimdi de kalp! Hi hi hi!', .6),
  'h1': ('hapsu', 'Selam! Ben Hapşu!', .6), 'h2': ('hapsu', 'Eyvah, burnum kaşındı!', .6), 'h3': ('hapsu', 'Haa... haaa... hapşuuu!', .8), 'h4': ('hapsu', 'Aaa! Baloncuk çıktı!', .6),
  'g1': ('gumbur', 'Ben Gümbür! En cesur canavar benim!', .6), 'g2': ('gumbur', 'Aaa! Kelebek! Anneciğim!', .8), 'g3': ('gumbur', 'Şey... gitti mi?', .5),
  'v1': ('vidi', 'Vıdı vıdı vıdı?', .7), 'b1': ('bidi', 'Bıdı! Bıdı bıdı!', .7), 'v2': ('vidi', 'Vıdı! Vıdı vıdı!', .8), 'b2': ('bidi', 'Ooo! Bıdı bıdı.', .6), 'v3': ('vidi', 'Hi hi hi hi!', .7)}
