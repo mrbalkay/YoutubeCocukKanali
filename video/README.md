@@ -14,3 +14,10 @@ npx remotion render ZuppiShort ../shorts/zuppi-short-1-bu-ne.mp4 --crf=17
 
 Replik değişirse `audio/` içinde önce `python voices.py <id>`, sonra `python mix.py` çalıştırılır
 (`pip install chatterbox-tts faster-whisper scipy "setuptools<80"`). Müzik ve efektler kodla sentezlenir.
+
+## Yeni karakter adayları (Hapşu, Pelte, Gümbür, Vıdı ile Bıdı)
+
+- `audio/voices2.py`: her karaktere özel tınıyla replikleri üretir (`audio/raw2/`)
+- `audio/mix2.py`: ses karışımı ve `src/tanitim.json` zaman çizelgesi
+- `src/NewChars.tsx` modeller, `src/Tanitim.tsx` tanıtım videosu, `src/Lineup.tsx` yan yana görsel
+- 1050 kareyi tek seferde işlemek tarayıcıyı bellek yüzünden çökertebiliyor; `--frames=0-238`, `239-496`, `497-750`, `751-1049` parçalarıyla `--muted` işleyip ffmpeg ile birleştirin.

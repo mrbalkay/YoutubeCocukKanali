@@ -9,6 +9,9 @@ import cepi from './cepi.json';
 import zuppi from './zuppi.json';
 import {Studio, Face, V3} from './lib';
 import {Banana, Brush} from './Props';
+import {Lineup} from './Lineup';
+import {Tanitim} from './Tanitim';
+import tanitim from './tanitim.json';
 
 const F = (p: Partial<Face>): Face => ({open: 0, smile: 1, blink: 0, look: [0, 0], brow: 0.4, wide: 0, ...p});
 const Lights = () => (<>
@@ -50,6 +53,8 @@ const Sheet: React.FC<{who: 'cepi' | 'zuppi'}> = ({who}) => {
   );
 };
 export const Root = () => (<>
+  <Composition id="Tanitim" component={Tanitim} width={1080} height={1920} fps={30} durationInFrames={tanitim.frames} />
+  <Still id="yeni-karakterler" component={Lineup} width={2400} height={1100} />
   <Composition id="CepiShort" component={CepiShort} width={1080} height={1920} fps={30} durationInFrames={cepi.frames} />
   <Composition id="ZuppiShort" component={ZuppiShort} width={1080} height={1920} fps={30} durationInFrames={zuppi.frames} />
   {(['cepi', 'zuppi'] as const).flatMap((who) => [
