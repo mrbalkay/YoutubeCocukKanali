@@ -19,7 +19,10 @@ def parca(k, n):                                 # "Bir! İki! Üç!" gibi satı
         while j < len(q) and q[j] == q[i]: j += 1
         if q[i] and i > 2400 and j < len(q) - 2400: r.append((j - i, j))
         i = j
-    b = sorted(j for _, j in sorted(r)[-(n - 1):]); b = [0] + b
+    b = [0]
+    for _, j in sorted(r, reverse=True):
+        if len(b) < n and all(abs(j - v) > .28 * SR for v in b): b.append(j)
+    b.sort()
     return [v / SR for v in b] if len(b) == n else [i * len(x) / SR / n for i in range(n)]
 E = E7('L'); C = E.C; sessiz = []
 def misafir(n, at, call, q, a, once=None, wait=2.4):

@@ -38,7 +38,7 @@ L = {
  '7V02': ('annoyed big sister', 'Sen küçüksün, düşürürsün!'),
  '7B02': ('stubborn, shouting', 'Düşürmem işte! Çekme!'),
  '7K18': ('alarmed, shouting', 'Çocuklar, dikkat! Pasta düşüyor!'),
- '7C06': ('huge relief', 'Oh be! Ucuz atlattık!'),
+ '7C06': ('huge relief', 'Oh be! Pasta kurtuldu!'),
  '7B03': ('amazed, dreamy', 'Abla, ne güzel uçtu!'),
  '7V03': ('mischievous idea', 'Bir daha atalım mı?'),
  '7K19': ('horrified, funny', 'Hayır! Sakın ha!'),

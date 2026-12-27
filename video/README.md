@@ -49,3 +49,6 @@ Eski sesler (`voices2/3/4.py`) yapay bulunduğu için bırakıldı; eski Shorts 
 5. Öbür beş Shorts: `audio/sesbul.py` (karaktere ses bulma) → `audio/ref5/` → `audio/voices6.py` → `audio/mix6.py` → `./render.sh 1 2 4 5 6` (3. bölüm `render-ornek.sh` ile). Bölüm değiştiyse önce `out/seg<n>` silinir.
 
 İsim: ekranda "Çilekli Squishi" yazılır, seslendirmede "Skuişi" okunur.
+
+## Uzun video, doğal seslerle
+`audio/voices7.py` replikleri üretir, `ADAY=aday7 sec6.py <kayıtlar>` en iyi denemeleri seçer, `audio/mix7.py` sesi ve zaman çizelgesini yazar, `render-uzun.sh` videoyu işler. (`voices4.py` ve `mix4.py` iptal edilen eski seslerdir; `mix7.py` müzik için hâlâ `mix4.py`'yi okur.)
