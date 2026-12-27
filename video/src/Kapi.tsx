@@ -58,13 +58,13 @@ export const Kapi: React.FC<{k: KapiPose; clue?: React.ReactNode}> = ({k, clue})
 export type Pal = {ground: string; hill1: string; hill2: string; cloud: string; f: [string, string, string]};
 export const DAY: Pal = {ground: '#7bd45c', hill1: '#57c271', hill2: '#45b076', cloud: '#ffffff', f: ['#ff7fb0', '#ffffff', '#c58cff']};
 export const NIGHT: Pal = {ground: '#3a5fa8', hill1: '#33529a', hill2: '#2c4488', cloud: '#7f8fd0', f: ['#9d8cff', '#b9c6ff', '#c58cff']};
-export const Dunya: React.FC<{t: number; pal: Pal; night?: boolean; wind?: number}> = ({t, pal, night, wind = 0}) => {
+export const Dunya: React.FC<{t: number; pal: Pal; night?: boolean; wind?: number; acik?: boolean}> = ({t, pal, night, wind = 0, acik}) => {
   const stars = useMemo(() => { const r = rng(12); return Array.from({length: 46}, () => ({p: [(r() - 0.5) * 17, 1 + r() * 11, -15] as V3, s: 0.04 + r() * 0.07, o: r() * 6})); }, []);
   return <>
     <mesh position={[0, GY - 60, -1]} receiveShadow><sphereGeometry args={[60, 160, 120]} /><meshStandardMaterial color={pal.ground} roughness={1} /></mesh>
     <mesh position={[-8, -10.6, -13]}><sphereGeometry args={[10.6, 48, 32]} /><meshStandardMaterial color={pal.hill1} roughness={1} /></mesh>
     <mesh position={[8.5, -10.4, -15]}><sphereGeometry args={[11.2, 48, 32]} /><meshStandardMaterial color={pal.hill2} roughness={1} /></mesh>
-    {([[-2.5, 1.4, 0], [2.6, 0.2, 1], [-2.75, -1, 2], [2.35, 3.0, 0], [-1.9, 3.6, 1]] as const).map(([x, z, c], i) => <group key={i} position={[x, GY - 0.05, z]} rotation={[0, 0, -wind * 0.7]}><Flower p={[0, 0, 0]} c={pal.f[c]} t={t * (1 + wind)} /></group>)}
+    {!acik && ([[-2.5, 1.4, 0], [2.6, 0.2, 1], [-2.75, -1, 2], [2.35, 3.0, 0], [-1.9, 3.6, 1]] as const).map(([x, z, c], i) => <group key={i} position={[x, GY - 0.05, z]} rotation={[0, 0, -wind * 0.7]}><Flower p={[0, 0, 0]} c={pal.f[c]} t={t * (1 + wind)} /></group>)}
     <Cloud p={[-3.6 + t * 0.05, 7.6, -9]} s={1.1} c={pal.cloud} /><Cloud p={[3.9 + t * 0.04, 8.6, -11]} s={1.4} c={pal.cloud} />
     {night && <>{stars.map((s, i) => <mesh key={i} position={s.p}><sphereGeometry args={[s.s * (0.75 + 0.35 * Math.sin(t * 3 + s.o)), 10, 8]} /><meshBasicMaterial color="#fff6c9" /></mesh>)}
       <group position={[4.0, 5.4, -14]}><mesh><sphereGeometry args={[1.25, 40, 30]} /><meshBasicMaterial color="#fff0b8" /></mesh>{([[-0.4, 0.3, 0.22], [0.35, -0.35, 0.3], [0.3, 0.5, 0.14]] as const).map(([x, y, r]) => <mesh key={x} position={[x, y, 1.15]} scale={[1, 1, 0.2]}><sphereGeometry args={[r, 20, 14]} /><meshBasicMaterial color="#f3dc93" /></mesh>)}</group></>}

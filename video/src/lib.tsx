@@ -1,4 +1,4 @@
-import {useMemo} from 'react';
+import {createContext, useContext, useMemo} from 'react';
 import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -58,11 +58,14 @@ const hairGeo = (() => {
   return g;
 })();
 
+/** Uzak planlarda kıl sayısını azaltır (1 = tam) */
+export const FurLod = createContext(1);
 /** Thousands of small instanced hairs grown from a surface */
 export const Fur: React.FC<{
   geo: THREE.BufferGeometry; count: number; len: number; thick: number; colors: string[]; seed?: number;
   gravity?: number; skip?: (p: THREE.Vector3) => boolean; colorAt?: (p: THREE.Vector3) => string | null; lenAt?: (p: THREE.Vector3) => number;
-}> = ({geo, count, len, thick, colors, seed = 1, gravity = 0.55, skip, colorAt, lenAt}) => {
+}> = ({geo, count: n0, len, thick: t0, colors, seed = 1, gravity = 0.55, skip, colorAt, lenAt}) => {
+  const lod = useContext(FurLod), count = Math.round(n0 * lod), thick = t0 / Math.sqrt(lod);
   const mesh = useMemo(() => {
     const r = rng(seed);
     const g = geo.index ? geo.toNonIndexed() : geo;

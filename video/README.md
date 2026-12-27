@@ -30,3 +30,10 @@ Her bölüm aynı düzenle açılır: kapı çalınır, alttaki kapakçıktan ip
 2. `audio/mix3.py`: ses karışımı (`public/h1..h6.wav`) ve zaman çizelgesi (`src/hikayeler.json`)
 3. `src/Kapi.tsx`: konuşan kapı, dünya, ortak açılış/kapanış; `src/Hikayeler.tsx`: altı hikâye
 4. `./render.sh 1 2 3 4 5 6`: videolar `../shorts/hikaye-*.mp4`. Hikâyeyi değiştirdiyseniz önce `out/seg<n>` klasörünü silin.
+
+## Uzun video 1: Kapı'nın Doğum Günü (1920x1080)
+
+1. `audio/voices4.py [satırlar]`: yeni replikler (`audio/raw4/`, kelime zamanları `words.json`); Shorts replikleri `raw3/` klasöründen gelir
+2. `audio/mix4.py`: ses karışımı (`public/dogum.wav`) ve zaman çizelgesi (`src/dogum.json`); bütün sahneler bu zamanlara bağlıdır
+3. `src/Dogum.tsx`: parti sahnesi, kamera planları (`SHOTS`), kapak (`DogumKapak`)
+4. `./render-uzun.sh`: `../videolar/bolum-1-kapinin-dogum-gunu.mp4`. Sahne değiştiyse önce `out/segD` klasörünü silin.
