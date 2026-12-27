@@ -4,6 +4,7 @@ import {AbsoluteFill, Html5Audio, staticFile, useCurrentFrame, useVideoConfig} f
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import all from './hikayeler.json';
+import ornek from './ornek.json';
 import {Captions} from './Caption';
 import {Cloud, Flower} from './CepiShort';
 import {Bead, P} from './NewChars';
@@ -11,7 +12,7 @@ import {Mouth, Studio, V3, blinkAt, clamp, during, mix, pop, ramp, rng} from './
 
 export const GY = -1.9;                       // zemin yüksekliği
 type Data = {frames: number; lines: {id: string; start: number; end: number; text: string}[]; cues: Record<string, number>; amp: Record<string, number[]>};
-export const DATA = all as unknown as Record<string, Data>;
+export const DATA = {...all, 7: ornek} as unknown as Record<string, Data>;
 /** Bölümün zamanı, ipuçları ve karakter başına ağız açıklığı */
 export const useEp = (n: number) => {
   const f = useCurrentFrame(), d = DATA[n]; const a = (k: string, i: number) => d.amp[k]?.[clamp(i, 0, d.frames - 1)] ?? 0;

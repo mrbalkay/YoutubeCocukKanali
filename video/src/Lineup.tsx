@@ -14,6 +14,6 @@ export const Lineup: React.FC = () => (
       <group position={[2.2, 0.3, 0]} rotation={[0, -0.06, 0]}><Gumbur p={{...p, brow: 0.5}} squash={1} hands={[[-0.75, 0.15, 1.55], [0.75, 0.15, 1.55]]} /></group>
       <group position={[5.5, -0.15, 0]}><Vidi p={p} wing={[1.6, 0.4]} /></group><group position={[7.25, -0.6, 0.5]}><Bidi p={p} wing={[0.5, 1.5]} /></group>
     </ThreeCanvas>
-    {[['1 · Hapşu', -6.4], ['2 · Çilek', -2.2], ['3 · Gümbür', 2.2], ['4 · Vıdı ile Bıdı', 6.4]].map(([n, x]) => <div key={n} style={{position: 'absolute', width: 600, left: 1200 + Number(x) * 138 - 300, top: 950, textAlign: 'center', fontSize: 74, lineHeight: 1}}>{n}</div>)}
+    {[['1 · Hapşu', -6.4], ['2 · Çilekli Skuişi', -2.2], ['3 · Gümbür', 2.2], ['4 · Vıdı ile Bıdı', 6.4]].map(([n, x]) => <div key={n} style={{position: 'absolute', width: 600, left: 1200 + Number(x) * 138 - 300, top: 950, textAlign: 'center', fontSize: 74, lineHeight: 1}}>{n}</div>)}
   </AbsoluteFill>
 );

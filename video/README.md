@@ -15,7 +15,7 @@ npx remotion render ZuppiShort ../shorts/zuppi-short-1-bu-ne.mp4 --crf=17
 Replik değişirse `audio/` içinde önce `python voices.py <id>`, sonra `python mix.py` çalıştırılır
 (`pip install chatterbox-tts faster-whisper scipy "setuptools<80"`). Müzik ve efektler kodla sentezlenir.
 
-## Yeni karakter adayları (Hapşu, Çilek, Gümbür, Vıdı ile Bıdı)
+## Yeni karakter adayları (Hapşu, Çilekli Skuişi, Gümbür, Vıdı ile Bıdı)
 
 - `audio/voices2.py`: her karaktere özel tınıyla replikleri üretir (`audio/raw2/`)
 - `audio/mix2.py`: ses karışımı ve `src/tanitim.json` zaman çizelgesi
@@ -37,3 +37,12 @@ Her bölüm aynı düzenle açılır: kapı çalınır, alttaki kapakçıktan ip
 2. `audio/mix4.py`: ses karışımı (`public/dogum.wav`) ve zaman çizelgesi (`src/dogum.json`); bütün sahneler bu zamanlara bağlıdır
 3. `src/Dogum.tsx`: parti sahnesi, kamera planları (`SHOTS`), kapak (`DogumKapak`)
 4. `./render-uzun.sh`: `../videolar/bolum-1-kapinin-dogum-gunu.mp4`. Sahne değiştiyse önce `out/segD` klasörünü silin.
+
+## Doğal ses yöntemi (yeni standart, onay bekliyor)
+
+Eski sesler (`voices2/3/4.py`) yapay bulunduğu için bırakıldı; eski Shorts ve uzun video yayına uygun değildir.
+
+1. `audio/voices5.py`: VoxCPM2 (Apache-2.0) ile replikler. Her replik için duygu tarifi, birkaç deneme ve seçim; perde oynaması yok
+2. `audio/kimlik.py`: repliklerin aynı kişi gibi duyulup duyulmadığını ölçer
+3. `audio/insan/`: gülme, "şşş", yutma, kapı gibi gerçek kayıtlar (CC0, kaynaklar `KAYNAKLAR.md`)
+4. `audio/mix5.py` ve `./render-ornek.sh`: `../shorts/ornek-cilekli-skuisi-saklambac.mp4`

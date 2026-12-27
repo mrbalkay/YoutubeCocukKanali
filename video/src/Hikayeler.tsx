@@ -66,24 +66,24 @@ export const H2: React.FC = () => {
 };
 
 /* 3 */
-export const H3: React.FC = () => {
-  const e = useEp(3), {t, c} = e; const K = kapiBase(e);
+export const H3: React.FC<{n?: number}> = ({n = 3}) => {
+  const e = useEp(n), {t, c} = e; const K = kapiBase(e);
   const h1 = during(t, c.hide1, c.c6 + 0.1, 0.35), h2 = during(t, c.hide2, c.back + 0.25, 0.35), h3 = during(t, c.hide3, c.reveal + 0.15, 0.25);
   const shut = Math.max(during(t, c.k6, c.k6e, 0.12), during(t, c.k6b, c.k6be, 0.12), during(t, c.k6c, c.k6ce, 0.12)); const no = t > c.gulp;
   const wob = Math.max(...[c.hide1, c.c6, c.hide2, c.back, c.gulp, c.hide3, c.reveal].map((a) => decay(t, a, 3))); const joy = t > c.reveal ? 1 : 0;
   const found = Math.max(during(t, c.k7, c.c6), during(t, c.k8, c.back)); const hid = Math.max(h1, h2);
   const pos: V3 = mix3(mix3([0, Math.abs(Math.sin(t * 5)) * (0.12 + joy * 0.4) * (1 - h3), 1.1], [2.45, 5.0 + Math.sin(t * 2) * 0.1, -4], h1), [-1.95, 2.5 + Math.sin(t * 2.4) * 0.18, 0.2], h2);
-  const cher = during(t, c.c7, c.gulp, 0.15); const up = 0.6 + Math.sin(t * 14) * 0.12;
-  return <Sahne n={3} e={e} sky={'linear-gradient(#3c3f9e 0%,#8a6fd0 38%,#ffb3c8 66%,#ffe3c2 76%)'} push={cher * 0.3 + h3 * 0.12} aim={-cher * 0.5}>
+  const cher = during(t, c.c7, c.gulp, 0.15); const sus = c.sus ? during(t, c.sus - 0.1, c.S4e, 0.2) : 0, gul = c.gul ? during(t, c.gul, c.g5e, 0.2) : 0; const up = 0.6 + Math.sin(t * 14) * 0.12;
+  return <Sahne n={n} e={e} sky={'linear-gradient(#3c3f9e 0%,#8a6fd0 38%,#ffb3c8 66%,#ffe3c2 76%)'} push={cher * 0.3 + h3 * 0.12 + sus * 0.35} aim={-(cher + sus) * 0.5}>
     <Dunya t={t} pal={{...DAY, ground: '#7ccf8a', hill1: '#5cb58a', hill2: '#4ea08c', cloud: '#ffd9e6'}} />
     {Array.from({length: 9}, (_, i) => { const r = rng(i + 60); return <group key={i} position={[(r() - 0.5) * 8, 4.4 + r() * 3, -8]} scale={0.5 + r() * 0.5}><Sparkle position={[0, 0, 0]} s={0.7 + 0.25 * Math.sin(t * 3 + i)} /></group>; })}
     {([[-2.55, 3.3, '#ffd23f'], [-1.5, 3.75, '#5fc8ff'], [-2.35, 1.65, '#b58cff']] as const).map(([x, y, col], i) => <group key={i} position={[x, y + Math.sin(t * 2 + i) * 0.12, -0.6]}><mesh castShadow scale={[1, 1.15, 1]}><sphereGeometry args={[0.42, 28, 20]} /><meshPhysicalMaterial color={col} roughness={0.15} clearcoat={1} /></mesh><mesh position={[0, -1.7, 0]}><cylinderGeometry args={[0.012, 0.012, 2.4, 6]} /><meshBasicMaterial color="#fff" /></mesh></group>)}
     <Kapi k={{...K, blink: shut > 0.5 ? 1 : K.blink, look: found ? [h1 > 0.5 ? 0.9 : -0.9, h1 > 0.5 ? 0.9 : -0.1] : t > c.k9 - 0.4 && t < c.reveal ? [Math.sin(t * 6), 0.3] : K.look, brow: Math.max(K.brow!, during(t, c.k9 - 0.3, c.reveal)), wide: Math.max(K.wide!, during(t, c.k9 - 0.3, c.reveal))}}
       clue={<group position={[0, -0.12, 0.35 + Math.sin(t * 6) * 0.05]}>{[[0.28, 0, 0.17], [0.18, 0.18, 0.14]].map(([R, y, r]) => <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow><torusGeometry args={[R * 0.7, r, 14, 28]} /><meshStandardMaterial color="#fffaf2" /></mesh>)}<group position={[0, 0.42, 0]} scale={1.05}><Cherry /></group></group>} />
     <Gir e={e} base={1.49} s={mix(1.0, 0.68, hid)} p={pos} rot={[0, Math.sin(t * 2) * 0.1, Math.sin(t * 5) * 0.03]}>
-      <Cilek star={clamp(pop(t, c.hide1, 0.5), 0, 1.12) * (1 - ramp(t, c.c6, c.c6 + 0.3))} heart={clamp(pop(t, c.hide2, 0.5), 0, 1.1) * (1 - ramp(t, c.back, c.back + 0.3))} wob={wob + 0.12} top={1 - ramp(t, c.gulp + 0.1, c.gulp + 0.3)} cherry={t < c.c7e}
-        hands={[mix3([-1.55, up, 0.3], [-1.25, -0.5, 0.9], h3), mix3(mix3([1.55, up, 0.3], [0.25, 0.1, 1.7], cher), [1.25, -0.5, 0.9], h3)]}
-        p={pose(e, 'c', {blink: Math.max(blinkAt(t), h3, during(t, c.gulp, c.gulp + 0.3, 0.05)), look: [during(t, c.c7, c.hide3) * Math.sin(t * 5) * 0.7, hid * -0.4 + 0.1], wide: found * 0.8 + joy * 0.4, smile: 1 - during(t, c.c6, c.c6e + 0.1) * 1.6, open: Math.max(e.talk('c'), joy * 0.35, during(t, c.c7e - 0.1, c.gulp + 0.1, 0.05) * 0.9)})} />
+      <Cilek star={clamp(pop(t, c.hide1, 0.5), 0, 1.12) * (1 - ramp(t, c.c6, c.c6 + 0.3))} heart={clamp(pop(t, c.hide2, 0.5), 0, 1.1) * (1 - ramp(t, c.back, c.back + 0.3))} wob={wob + 0.12 + gul * (0.4 + 0.3 * Math.sin(t * 20))} top={1 - ramp(t, c.gulp + 0.1, c.gulp + 0.3)} cherry={t < c.c7e}
+        hands={[mix3([-1.55, up, 0.3], [-1.25, -0.5, 0.9], h3), mix3(mix3(mix3([1.55, up, 0.3], [0.12, -0.12, 1.75], sus), [0.25, 0.1, 1.7], cher), [1.25, -0.5, 0.9], h3)]}
+        p={pose(e, 'c', {blink: Math.max(blinkAt(t), h3, gul, during(t, c.gulp, c.gulp + 0.3, 0.05)), look: [during(t, c.c7, c.hide3) * Math.sin(t * 5) * 0.7, hid * -0.4 + 0.1], wide: found * 0.8 + joy * 0.4, smile: 1 - during(t, c.c6, c.c6e + 0.1) * 1.6, open: Math.max(e.talk('c'), joy * 0.35, during(t, c.c7e - 0.1, c.gulp + 0.1, 0.05) * 0.9)})} />
       {t > c.c7e && t < c.gulp + 0.12 && <group position={mix3([0, 1.7, 0.4], [0, -0.15, 1.5], ramp(t, c.c7e, c.gulp + 0.05))}><Cherry /></group>}
     </Gir>
     {joy > 0 && Array.from({length: 9}, (_, i) => { const k = clamp((t - c.reveal) / 1.1); return <Sparkle key={i} position={[Math.cos(i * 0.7) * (1.2 + k * 1.6), -0.3 + Math.sin(i * 0.7) * (1.2 + k * 1.6), 2]} s={(1 - k) * 0.9} />; })}
@@ -159,3 +159,4 @@ export const H6: React.FC = () => {
   </Sahne>;
 };
 export const HIKAYELER = [H1, H2, H3, H4, H5, H6].map((C, i) => ({id: `Hikaye${i + 1}`, C, frames: DATA[i + 1]?.frames ?? 30}));
+export const Ornek: React.FC = () => <H3 n={7} />;
