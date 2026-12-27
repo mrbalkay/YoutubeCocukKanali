@@ -24,8 +24,28 @@ def norm(x, rms=0.15):
     a = x[np.abs(x) > 0.01]; x = x * rms / (np.sqrt(np.mean(a ** 2)) + 1e-9); return np.tanh(x * 1.2) / 1.2
 def shift(x, st, tempo):
     f = 2 ** (st / 12); return ff(x, f'asetrate={int(SR * f)},aresample={SR},atempo={tempo / f:.4f}')
-def cepi_voice(x):      # tombul, neşeli, hafif zıplayan
-    x = shift(x, 5.0, 1.04); x = ff(x, 'vibrato=f=6.5:d=0.12,bass=g=3:f=260,treble=g=2:f=4000'); return norm(x)
+def deess(x, lo=4200, thr=0.020, ratio=5):      # yalnızca s/ş anlarında tizleri kısar
+    hi = sosfilt(butter(2, lo, 'high', fs=SR, output='sos'), x); low = x - hi
+    e = np.sqrt(np.convolve(hi ** 2, np.ones(480) / 480, 'same')) + 1e-9
+    g = np.where(e > thr, (thr / e) ** (1 - 1 / ratio), 1.0); g = np.convolve(g, np.ones(240) / 240, 'same')
+    return low + hi * g
+def soft(x, pitch, formant, tempo, warm=2.5):
+    """pitch: toplam incelme (yarım ton), formant: bunun ne kadarının 'minikleşme' olduğu"""
+    f = 2 ** (formant / 12)
+    x = ff(x, f'rubberband=pitch={2 ** ((pitch - formant) / 12):.5f}:formant=preserved:pitchq=quality')
+    x = ff(x, f'asetrate={int(SR * f)},aresample={SR},rubberband=tempo={tempo / f:.5f}')
+    x = x * 0.15 / np.sqrt(np.mean(x[np.abs(x) > 0.01] ** 2))
+    x = deess(x)
+    x = ff(x, f'highpass=f=110,bass=g={warm}:f=300,equalizer=f=3200:t=q:w=1:g=-3,treble=g=-5:f=5500,lowpass=f=9000,acompressor=threshold=0.18:ratio=2.5:attack=8:release=120')
+    return x * 0.15 / np.sqrt(np.mean(x[np.abs(x) > 0.01] ** 2))
+VARIANTS = {                                    # Cepi ses seçenekleri
+    'A': lambda x: soft(x, 3.6, 2.0, 0.98),         # yumuşak, tombul (varsayılan)
+    'B': lambda x: soft(x, 5.5, 3.2, 1.0, 3.5),     # minik, bebeksi
+    'C': lambda x: soft(x, 0.5, -1.8, 0.95, 1.5),   # kalın, sersem ayıcık
+}
+import sys
+VAR = sys.argv[1] if len(sys.argv) > 1 else 'A'
+cepi_voice = VARIANTS[VAR]
 def zuppi_voice(x):     # ince, titrek, uzaylı-robot
     x = shift(x, 8.0, 1.02); x = ff(x, 'vibrato=f=9:d=0.28'); t = np.arange(len(x)) / SR
     ring = x * np.sin(2 * np.pi * 95 * t); d = int(0.011 * SR); comb = np.concatenate([np.zeros(d), x[:-d]])
@@ -59,6 +79,13 @@ def s_fanfare():
     o = np.zeros(int(1.1 * SR))
     for i, f in enumerate([523, 659, 784, 1047]): t = T(0.6 if i == 3 else 0.2); a = int(i * 0.11 * SR); o[a:a + len(t)] += tone(f, len(t) / SR, 'tri')[:len(t)] * np.exp(-t * 4) * 0.5
     return o
+def lp(x, f): return sosfilt(butter(2, f, 'low', fs=SR, output='sos'), x)
+def s_nope():                                   # yumuşak "bo-booom"
+    o = np.zeros(int(0.75 * SR))
+    for at, f, d in [(0, 196, .25), (.2, 147, .5)]:
+        t = T(d); n = (tone(f - 14 * t / d, d) + .3 * tone(2 * f - 28 * t / d, d)) * np.exp(-t * 6) * env(len(t), .015, .1); i = int(at * SR); o[i:i + len(n)] += n
+    return o * 0.7
+def s_softquack(d=0.22): return lp(s_quack(d), 1500) * 0.55
 def pluck(f, d=0.7, bright=0.5):
     n = int(SR / f); buf = rnd.uniform(-1, 1, n); N = int(d * SR); reps = N // n + 1; out = []
     for _ in range(reps): out.append(buf); buf = (bright * buf + (1 - bright) * np.roll(buf, 1)) * 0.992
@@ -91,6 +118,7 @@ class Mix:
         if caption: s.lines.append(dict(id=k, start=round(at, 3), end=round(at + d, 3), text=LINES[k][1]))
         return at + d
     def write(s, name, total, mus, bed=None, up=()):
+        if name == 'cepi' and VAR != 'A': name = f'cepi-ses-{VAR}'
         N = int(total * SR); v = np.zeros(N); o = np.zeros(N)
         for x, a in s.voice: i = int(a * SR); x = x[:max(0, N - i)]; v[i:i + len(x)] += x
         for x, a, g in s.ev: i = int(a * SR); x = x[:max(0, N - i)]; o[i:i + len(x)] += x * g
@@ -100,8 +128,9 @@ class Mix:
         k = SR // 8; g = np.convolve(g, np.ones(k) / k, 'same'); g[:k] = 0.13; g[-k:] = g[-2 * k]
         out = v * 1.15 + o + mus[:N] * g + (bed[:N] if bed is not None else 0)
         out[-int(0.12 * SR):] *= np.linspace(1, 0, int(0.12 * SR)); 
-        out = ff(out, 'loudnorm=I=-15:TP=-1.5:LRA=9')[:N]
-        wavfile.write(f'../public/{name}.wav', SR, (np.clip(out, -1, 1) * 32767).astype(np.int16))
+        out = ff(out, 'loudnorm=I=-16:TP=-2:LRA=9')[:N]
+        wavfile.write((f'../public/{name}.wav' if '-ses-' not in name else f'../out/{name}.wav'), SR, (np.clip(out, -1, 1) * 32767).astype(np.int16))
+        if '-ses-' in name: return print(name, round(total, 2))
         json.dump(dict(total=round(total, 3), frames=int(total * FPS), lines=s.lines, cues={a: round(b, 3) for a, b in s.cues.items()}, amp=[round(float(x), 3) for x in np.clip(amp / 0.2, 0, 1)]), open(f'../src/{name}.json', 'w'), ensure_ascii=False)
         print(name, round(total, 2), s.cues)
 
@@ -111,23 +140,24 @@ e = m.say('c1', 0.12, V); m.fx(s_boing(), 0.0, .35)
 c['dig1'] = e + 0.05; e2 = m.say('c2', e + 0.15, V); c['pop1'] = max(e2 + 0.1, c['dig1'] + 1.0)
 for i in range(4): m.fx(s_glup(), c['dig1'] + 0.15 + i * 0.23, .35)
 m.fx(s_pop(), c['pop1'], .7); m.fx(s_boing(), c['pop1'] + .05, .3)
-e = m.say('c3', c['pop1'] + 0.4, V); m.fx(s_buzz(), e - 0.05, .22); c['throw1'] = e + 0.1; m.fx(s_whoosh(), c['throw1'], .8)
+e = m.say('c3', c['pop1'] + 0.4, V); m.fx(s_nope(), e - 0.05, .6); c['throw1'] = e + 0.1; m.fx(lp(s_whoosh(), 1400), c['throw1'], .8)
 c['dig2'] = c['throw1'] + 0.2; c['pop2'] = c['dig2'] + 0.8
 for i in range(3): m.fx(s_glup(), c['dig2'] + 0.1 + i * 0.22, .35)
 m.fx(s_pop(1.2), c['pop2'], .7)
-c['quack'] = c['pop2'] + 0.2; m.fx(s_quack(), c['quack'], .8); m.fx(s_quack(0.3), c['quack'] + .28, .8)
-e = m.say('c4', c['quack'] + 0.65, V); c['hop'] = e + 0.05; m.fx(s_pop(.8), c['hop'], .4); m.fx(s_quack(), c['hop'] + 0.5, .6)
+c['quack'] = c['pop2'] + 0.2; m.fx(s_softquack(), c['quack'], .8); m.fx(s_softquack(0.3), c['quack'] + .28, .8)
+e = m.say('c4', c['quack'] + 0.65, V); c['hop'] = e + 0.05; m.fx(s_pop(.8), c['hop'], .4); m.fx(s_softquack(), c['hop'] + 0.5, .6)
 c['dig3'] = c['hop'] + 0.35; e = m.say('c7', c['dig3'] + 0.05, V, False); c['pop3'] = max(e, c['dig3'] + 1.1)
 for i in range(6): m.fx(s_glup(), c['dig3'] + i * 0.17, .3 + i * .06)
-m.fx(s_pop(.6, .3), c['pop3'], .9); m.fx(s_whoosh(.6), c['pop3'], .7)
-e = m.say('c5', c['pop3'] + 0.45, V); c['dance'] = e; m.fx(s_fanfare(), e - 0.1, .5)
-m.say('z7', e + 0.7, V, False)
-for i in range(4): m.fx(s_quack(.13), e + 0.25 + i * 0.5, .35)
+m.fx(s_pop(.6, .3), c['pop3'], .9); m.fx(lp(s_whoosh(.6), 1400), c['pop3'], .7)
+e = m.say('c5', c['pop3'] + 0.45, V); c['dance'] = e; m.fx(lp(s_fanfare(), 1800), e - 0.1, .5)
+m.say('c8', e + 0.7, V, False)
+for i in range(4): m.fx(s_softquack(.13), e + 0.25 + i * 0.5, .35)
 c['ask'] = e + 2.5; e = m.say('c6', c['ask'], V); c['wob'] = e; m.fx(s_glup(), e, .5); m.fx(s_glup(), e + .25, .55); m.fx(s_pop(1.4), e + .55, .6)
 total = e + 0.95
-r = rnd.normal(size=int((total + 1) * SR)); bed = bp(r, 900, 9000) * 0.012 + bp(r, 200, 700) * 0.008
-m.write('cepi', total, music(total, [[60, 64, 67, 72], [57, 60, 64, 69], [65, 69, 72, 77], [67, 71, 74, 79]], 120, False), bed, [(c['dance'], c['ask'])])
+r = rnd.normal(size=int((total + 1) * SR)); bed = bp(r, 300, 1800) * 0.009
+m.write('cepi', total, lp(music(total, [[60, 64, 67, 72], [57, 60, 64, 69], [65, 69, 72, 77], [67, 71, 74, 79]], 120, False), 3200), bed, [(c['dance'], c['ask'])])
 
+if VAR != 'A': sys.exit()
 # ---------- ZUPPİ ----------
 m = Mix(); c = m.cues; V = zuppi_voice
 m.fx(s_ufo(), 0, .5); m.fx(s_pop(1.3), .32, .5)
