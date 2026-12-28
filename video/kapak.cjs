@@ -1,0 +1,7 @@
+// Shorts/Reels kapakları: videodan alınan kare + başlık. Kullanım: node kapak.cjs  (çıktı: ../yayin/gorseller/shorts-kapak-*.jpg)
+const {chromium}=require('playwright'),{execFileSync}=require('child_process'),fs=require('fs');
+const K=[[1,39.6,'Hapşuuu!'],[2,12.4,'O Ses Ne?'],[3,39,'Saklambaç!'],[4,34,'Tek Şemsiye'],[5,39.3,'Horlayan Cep'],[6,5.5,'Uyan Horul!']];
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});const f=n=>fs.readFileSync(`node_modules/@fontsource/baloo-2/files/baloo-2-${n}-800-normal.woff2`).toString('base64');
+for(const [n,t,y] of K){const v=fs.readdirSync('../shorts').find(x=>x.startsWith(`hikaye-${n}-`)),j=execFileSync('ffmpeg',['-loglevel','error','-ss',t,'-i','../shorts/'+v,'-frames:v','1','-f','image2pipe','-c:v','png','-'],{maxBuffer:3e7}).toString('base64');
+await p.setContent(`<style>@font-face{font-family:B;src:url(data:font/woff2;base64,${f('latin')})}@font-face{font-family:B2;src:url(data:font/woff2;base64,${f('latin-ext')})}body{margin:0;background:url(data:image/png;base64,${j})}div{position:absolute;top:${n==5?205:262}px;width:1080px;text-align:center;font:800 ${Math.min(190,1950/y.length)}px/1 B,B2;color:#fff;-webkit-text-stroke:38px #3b1a5f;paint-order:stroke fill;rotate:-3deg;white-space:nowrap}</style><div>${y}</div>`);
+await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:`../yayin/gorseller/shorts-kapak-${v.slice(7,-4)}.jpg`,type:'jpeg',quality:92})}await b.close()})();

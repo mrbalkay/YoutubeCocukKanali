@@ -9,7 +9,7 @@ import cepi from './cepi.json';
 import zuppi from './zuppi.json';
 import {Studio, Face, V3} from './lib';
 import {Banana, Brush} from './Props';
-import {DOGUM, Dogum, Kapak} from './Dogum';
+import {DOGUM, Dogum, Kapak, Profil, Banner} from './Dogum';
 import {DATA} from './Kapi';
 import {HIKAYELER, Ornek} from './Hikayeler';
 import {Lineup} from './Lineup';
@@ -58,6 +58,8 @@ const Sheet: React.FC<{who: 'cepi' | 'zuppi'}> = ({who}) => {
 export const Root = () => (<>
   <Composition id="Dogum" component={Dogum} width={1920} height={1080} fps={30} durationInFrames={DOGUM.frames} />
   <Composition id="Ornek" component={Ornek} width={1080} height={1920} fps={30} durationInFrames={DATA[7].frames} />
+  <Still id="Profil" component={Profil} width={1080} height={1080} />
+  <Still id="Banner" component={Banner} width={2560} height={1440} />
   <Still id="DogumKapak" component={Kapak} width={1920} height={1080} />
   {HIKAYELER.map(({id, C, frames}) => <Composition key={id} id={id} component={C} width={1080} height={1920} fps={30} durationInFrames={frames} />)}
   <Composition id="Tanitim" component={Tanitim} width={1080} height={1920} fps={30} durationInFrames={tanitim.frames} />

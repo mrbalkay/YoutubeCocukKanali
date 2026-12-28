@@ -52,3 +52,6 @@ Eski sesler (`voices2/3/4.py`) yapay bulunduğu için bırakıldı; eski Shorts 
 
 ## Uzun video, doğal seslerle
 `audio/voices7.py` replikleri üretir, `ADAY=aday7 sec6.py <kayıtlar>` en iyi denemeleri seçer, `audio/mix7.py` sesi ve zaman çizelgesini yazar, `render-uzun.sh` videoyu işler. (`voices4.py` ve `mix4.py` iptal edilen eski seslerdir; `mix7.py` müzik için hâlâ `mix4.py`'yi okur.)
+
+## Yayın hazırlığı
+`../yayin/gorseller/`: profil resmi (`Profil`), YouTube kapağı (`Banner`) ve Shorts kapakları (`node kapak.cjs`). `../yayin/rehber/`: takvim ve kopyalanacak metinler. Kanal adı önerisi "Kapıgiller", dizi adı "Tık Tık Kim Geldi?".

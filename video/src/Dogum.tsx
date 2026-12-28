@@ -77,14 +77,14 @@ const SHOTS: Shot[] = ([
   [c.q29 - 0.05, [0, 2.4, 24], [0, 1.4, 0], 0.2], [c.dans + 2, [-5.6, 1.6, 16.5], [-5.6, 0.9, 0], 0.1], [c.zip - 0.3, [0, 2.2, 24], [0, 1.5, 0], 0.2], [c.zip + 3, [5.7, 1.6, 16.5], [5.7, 0.9, 0], 0.1], [c.don - 0.3, [0, 3.6, 24], [0, 1.0, 0], 0.2], [c.alk - 0.3, [-5.2, 1.5, 16], [-5.2, 0.9, 0], 0.1], [c.alk + 3, [5.2, 1.5, 16], [5.2, 0.9, 0], 0.1], [c.dur, [0, 2.3, 24], [0, 1.4, 0], 0.1], [c.dursn - 0.1, [8.2, 1.4, 12], [8.2, 0.6, 1], 0.1], [c.gul7 - 0.05, [0, 2.3, 24], [0, 1.4, 0], 0.15],
   [c.aksam, [0, 2.2, 23], [0, 1.4, 0], 0.4], [c.kn - 0.3, [0, 1.8, 17], [0, 1.6, 0], 0.4], [c.iz - 0.1, [0, 0.4, 9.2], [0, -0.45, -1.7], 0.15],
 ] as Shot[]).sort((a, b) => a[0] - b[0]);
-const Cam: React.FC<{t: number; q: number}> = ({t, q}) => { const cam = useThree((s) => s.camera); let s = SHOTS[0]; for (const x of SHOTS) if (t >= x[0]) s = x; const d = (t - s[0]) * (s[3] ?? 0); cam.position.set(s[1][0] + q, s[1][1], s[1][2] - d); cam.lookAt(s[2][0] + q, s[2][1], s[2][2]); cam.updateMatrixWorld(); return null; };
+const Cam: React.FC<{t: number; q: number; kam?: [V3, V3]}> = ({t, q, kam}) => { const cam = useThree((s) => s.camera); if (kam) { cam.position.set(...kam[0]); cam.lookAt(...kam[1]); cam.updateMatrixWorld(); return null; } let s = SHOTS[0]; for (const x of SHOTS) if (t >= x[0]) s = x; const d = (t - s[0]) * (s[3] ?? 0); cam.position.set(s[1][0] + q, s[1][1], s[1][2] - d); cam.lookAt(s[2][0] + q, s[2][1], s[2][2]); cam.updateMatrixWorld(); return null; };
 
 /* ---------- sahne ---------- */
 const Biri: React.FC<{t: number; open: number; base: number; s: number; pos: V3; rot?: V3; children: React.ReactNode}> = ({t, open, base, s, pos, rot, children}) => {
   const a = open + 0.25, k = ramp(t, a, a + 0.75), S = s * mix(0.4, 1, k), hop = Math.sin(clamp((t - a) / 0.75) * Math.PI) * 0.9, u = t - a - 0.75, land = u > 0 ? Math.exp(-u * 7) * Math.sin(u * 24) * 0.1 : 0; const p = mix3([0, 0, -2.7], pos, k);
   return <group visible={t > a} position={[p[0], GY + p[1] + hop, p[2]]} scale={[S * (1 + land * 0.6), S * (1 - land), S]} rotation={rot}><group position={[0, base, 0]}>{children}</group></group>;
 };
-export const Dogum: React.FC<{sade?: number}> = ({sade}) => {
+export const Dogum: React.FC<{sade?: number; kam?: [V3, V3]}> = ({sade, kam}) => {
   const f0 = useCurrentFrame(), f = sade ?? f0, t = f / 30; const {width, height} = useVideoConfig(); const T = (k: string) => talkAt(k, f);
   const D = c.dans, frz = t > c.dur && t < c.dev, dn = (t > D && t < c.dur) || (t > c.dev && t < c.bit) ? 1 : 0;
   const dt = t < c.dur ? t - D : t < c.dev ? c.dur - D : t - c.dev; const beat = dt * 2; const on = dn || frz ? 1 : 0;
@@ -129,11 +129,11 @@ export const Dogum: React.FC<{sade?: number}> = ({sade}) => {
   const oj = t > c.horul && t < c.horul + 0.7 ? Math.sin(((t - c.horul) / 0.7) * Math.PI) * 1.8 : 0; const hx = ramp(t, c.horul, c.horul + 0.7);
   const dig = Math.max(...[1, 2, 3].map((n) => during(t, c[`dig${n}`], n === 1 ? c.pop1 : n === 2 ? c.horul : c.e9, 0.12))), sh = Math.sin(t * 38); const say = during(t, c.say, c.yak, 0.15);
   const korku = during(t, c.kork, c.h12, 0.15), gutan = during(t, c.q18, c.gul2, 0.2);
-  const near = SHOTS.reduce((a, s) => (t >= s[0] ? s : a), SHOTS[0]); const tight = near[1][2] < 11 && !(t > c.x0kn && t < c.dans);           // çok yakın planda arkadakileri çizme
+  const near = SHOTS.reduce((a, s) => (t >= s[0] ? s : a), SHOTS[0]); const tight = !kam && near[1][2] < 11 && !(t > c.x0kn && t < c.dans);           // çok yakın planda arkadakileri çizme
   return (
     <AbsoluteFill style={{background: sky}}>
       <ThreeCanvas width={width} height={height} camera={{fov: 30, position: [0, 1.4, 20], near: 1, far: 140}} shadows="soft" gl={{antialias: true, toneMapping: THREE.NeutralToneMapping}}>
-        <Cam t={t} q={q} /><Studio intensity={0.5} /><ambientLight intensity={0.55} color={end ? '#ffe0d0' : '#fff'} />
+        <Cam t={t} q={q} kam={kam} /><Studio intensity={0.5} /><ambientLight intensity={0.55} color={end ? '#ffe0d0' : '#fff'} />
         <directionalLight position={[4, 11, 10]} intensity={end ? 1.6 : 1.9} color={end ? '#ffd9b0' : '#fff'} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0006} shadow-normalBias={0.03}><orthographicCamera attach="shadow-camera" args={[-12, 12, 8, -7, 1, 44]} /></directionalLight>
         <directionalLight position={[-6, 4, -5]} intensity={1.4} color="#a9cdff" />
         <FurLod.Provider value={0.5}>
@@ -215,3 +215,9 @@ const Soru: React.FC<{t: number}> = ({t}) => <>{['c', 'h', 'v', 'g', 'e', 'x0', 
 /** Video kapağı: hapşırıktan hemen önceki an */
 export const Kapak: React.FC = () => <AbsoluteFill><Dogum sade={Math.round((c.bum - 0.12) * 30)} />
   <div style={{position: 'absolute', left: 20, top: 30, width: 600, textAlign: 'center', rotate: '-6deg', fontFamily: '"Baloo 2"', fontWeight: 800, color: '#fff', fontSize: 200, lineHeight: 0.95, WebkitTextStroke: '44px #3b1a5f', paintOrder: 'stroke fill'}}>HAAA…</div></AbsoluteFill>;
+
+/** Kanal görselleri: profil resmi ve YouTube kapağı (güvenli alan: ortadaki 1546x423) */
+export const Profil: React.FC = () => <Dogum sade={Math.round((c.q1 + 0.75) * 30)} kam={[[0, 2.45, 9.2], [0, 2.45, 0]]} />;
+export const Banner: React.FC = () => <AbsoluteFill><Dogum sade={Math.round((c.dev + 4.3) * 30)} kam={[[0.2, 3.6, 46], [0.2, 1.35, 0]]} />
+  <div style={{position: 'absolute', left: 530, top: 528, width: 620, textAlign: 'center', rotate: '-3deg', fontFamily: '"Baloo 2"', fontWeight: 800, lineHeight: 1, color: '#fff', fontSize: 140, WebkitTextStroke: '28px #3b1a5f', paintOrder: 'stroke fill'}}>Kapıgiller</div>
+  <div style={{position: 'absolute', left: 1650, top: 520, fontFamily: '"Baloo 2"', fontWeight: 800, lineHeight: 1, rotate: '3deg', textAlign: 'center', background: '#fff', color: '#ff4a50', borderRadius: 40, padding: '18px 30px 6px', fontSize: 54}}>Tık Tık<br />Kim Geldi?</div></AbsoluteFill>;
