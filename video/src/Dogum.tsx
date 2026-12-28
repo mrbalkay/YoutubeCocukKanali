@@ -219,5 +219,5 @@ export const Kapak: React.FC = () => <AbsoluteFill><Dogum sade={Math.round((c.bu
 /** Kanal görselleri: profil resmi ve YouTube kapağı (güvenli alan: ortadaki 1546x423) */
 export const Profil: React.FC = () => <Dogum sade={Math.round((c.q1 + 0.75) * 30)} kam={[[0, 2.45, 9.2], [0, 2.45, 0]]} />;
 export const Banner: React.FC = () => <AbsoluteFill><Dogum sade={Math.round((c.dev + 4.3) * 30)} kam={[[0.2, 3.6, 46], [0.2, 1.35, 0]]} />
-  <div style={{position: 'absolute', left: 530, top: 528, width: 620, textAlign: 'center', rotate: '-3deg', fontFamily: '"Baloo 2"', fontWeight: 800, lineHeight: 1, color: '#fff', fontSize: 140, WebkitTextStroke: '28px #3b1a5f', paintOrder: 'stroke fill'}}>Kapıgiller</div>
+  <div style={{position: 'absolute', left: 515, top: 545, width: 620, textAlign: 'center', rotate: '-3deg', fontFamily: '"Baloo 2"', fontWeight: 800, lineHeight: 1, color: '#fff', fontSize: 118, WebkitTextStroke: '26px #3b1a5f', paintOrder: 'stroke fill'}}>Kahkahköy</div>
   <div style={{position: 'absolute', left: 1650, top: 520, fontFamily: '"Baloo 2"', fontWeight: 800, lineHeight: 1, rotate: '3deg', textAlign: 'center', background: '#fff', color: '#ff4a50', borderRadius: 40, padding: '18px 30px 6px', fontSize: 54}}>Tık Tık<br />Kim Geldi?</div></AbsoluteFill>;
