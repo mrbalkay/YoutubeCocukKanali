@@ -30,7 +30,7 @@ button{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 18px;border:0;b
 <p>28 Aralık 2026 kontrolünde YouTube’da ve internette aynı adlı çocuk kanalı ya da çizgi film bulunmadı. youtube.com/@kahkahkoy ve kahkahkoy.com boş görünüyordu. Marka tescil kaydı ve Instagram kullanıcı adı henüz kontrol edilmedi.</p></div>
 <div class="box"><h3>Claude’un yapacakları</h3><ul style="padding-left:20px;margin:0"><li>Videoları yükleme ve zamanlama</li><li>Başlık, açıklama, etiket ve kapaklar</li><li>“Çocuklara özel” ayarı ve oynatma listesi</li><li>Reels paylaşımları</li><li>Sonuçları izleme ve yeni bölümleri planlama</li></ul></div></section>
 
-<section class="yel"><h2>Bir kez yapılacak kurulum</h2><div class="two"><div class="box" id="yt"><h3>Hesaplar</h3></div><div class="box" id="ig"><h3>Bağlantı ve anahtar</h3></div></div></section>
+<section class="yel"><h2>Bir kez yapılacak kurulum</h2><div class="two"><div class="box" id="yt"><h3>Hesaplar</h3></div><div class="box" id="ig"><h3>Bağlantı (ücretsiz)</h3></div></div></section>
 
 <section><h2>Kanal metinleri</h2><div class="two" id="kanal"></div></section>
 
@@ -51,7 +51,7 @@ const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;
 const T=[];const f=(ad,m)=>`<div class="f"><div><b>${ad}</b><button data-i="${T.push(m)-1}" aria-label="${esc(ad)} kopyala">Kopyala</button></div><pre>${esc(m)}</pre></div>`;
 const ck=(id,l)=>l.map((s,i)=>`<label class="ck"><input type="checkbox" id="${id}${i}"><span>${s}</span></label>`).join('');
 $('yt').innerHTML+=ck('yt',['YouTube kanalı: ad “Kahkahköy”, kullanıcı adı @kahkahkoy','YouTube’da telefon doğrulaması: <a href="https://www.youtube.com/verify">youtube.com/verify</a> (özel kapak görseli için şart)','Instagram işletme hesabı: @kahkahkoy','İki hesaba da profil.png görselini, Instagram’a aşağıdaki biyografiyi koyma']);
-$('ig').innerHTML+=ck('ig',['<a href="https://app.upload-post.com/login">Upload-Post</a> hesabı açma (ücretsiz plan)','<a href="https://app.upload-post.com/manage-users">User Management</a>: “kahkahkoy” adlı profil oluşturup YouTube ve Instagram’ı bağlama','<a href="https://app.upload-post.com/api-keys">API Keys</a>: “Generate New API Key” düğmesiyle anahtarı oluşturma','Anahtarı Claude’un açtığı güvenli forma yapıştırma']);
+$('ig').innerHTML+=ck('mc',['<a href="https://metricool.com">Metricool</a> hesabı açma (ücretsiz plan, kart istemiyor)','Metricool’da YouTube ve Instagram’ı bağlama','Claude’da Ayarlar → Bağlayıcılar bölümünden Metricool’u ekleyip izin verme']);
 $('kanal').innerHTML=`<div class="box"><h3>YouTube</h3>${f('Kanal açıklaması',`Tık tık! Kim geldi? 🚪
 
 Kahkahköy’e hoş geldiniz! Konuşan Kapı her bölümde yeni bir misafir ağırlıyor: her hapşırdığında ortalığı boyayan Hapşu, karanlıktan korkan canavar Gümbür, Çilekli Squishi, hiç anlaşamayan kardeşler Vıdı ile Bıdı, cebinden her şey çıkan Cepi ve sürekli uyuyan Horul.
